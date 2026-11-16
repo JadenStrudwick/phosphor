@@ -1,0 +1,22 @@
+{
+  "name": "phosphor",
+  "version": "0.1.0",
+  "description": "A pluggable glyph-grid runtime for ASCII simulations, animations, art and interactive micro apps. Runs in the terminal, the browser, headless, and as an MCP server.",
+  "type": "module",
+  "license": "GPL-2.0-only",
+  "author": "Jaden Strudwick",
+  "repository": { "type": "git", "url": "git+https://github.com/JadenStrudwick/phosphor.git" },
+  "keywords": ["ascii", "terminal", "canvas", "simulation", "generative-art", "braille", "mcp", "zero-dependency"],
+  "bin": { "phosphor": "bin/phosphor.js" },
+  "exports": {
+    ".": "./src/index.js",
+    "./node": "./src/node/index.js"
+  },
+  "scripts": {
+    "start": "node bin/phosphor.js",
+    "serve": "node bin/phosphor.js serve",
+    "mcp": "node bin/phosphor.js mcp",
+    "test": "node test/smoke.js"
+  },
+  "engines": { "node": ">=18" }
+}
