@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaden — placeholder site</title>
+<!--
+  Reference page: a real website in the Phosphor style.
+
+  The approach is a hybrid. Text, navigation and links are ordinary HTML (so
+  they are selectable, searchable, accessible and work without JavaScript),
+  styled to match the glyph look. Simulations are <canvas> elements driven by
+  mount(). Colours come from the active Phosphor theme through CSS variables,
+  so the page and the canvases always agree.
+
+  All copy is placeholder.
+-->
+<script type="importmap">{ "imports": { "phosphor": "/src/index.js" } }</script>
+<style>
+  :root {
+    --bg: #05060d; --fg: #e4e8ff; --dim: #6c7396; --faint: #1f2338;
+    --accent: #4d6bff; --accent2: #c2fe0b; --warn: #ff3d6e;
+    --mono: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+    --cell: 9px; /* one glyph column at 15px; spacing below is in multiples of it */
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0; }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--accent2); color: var(--bg); }
+
+  /* fixed background simulation */
+  #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; }
+
+  /* top bar: an inverse name block and nav that mimic the runtime's chrome */
+  header { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: stretch; background: var(--bg); border-bottom: 1px solid var(--faint); height: calc(var(--cell) * 4); }
+  .brand { background: var(--accent); color: var(--bg); padding: 0 calc(var(--cell) * 2); display: flex; align-items: center; font-weight: 700; }
+  nav { display: flex; gap: var(--cell); align-items: center; padding-right: var(--cell); }
+  nav a, .btn { color: var(--accent); background: var(--faint); padding: 2px calc(var(--cell) * 2); border-left: calc(var(--cell) / 2) solid var(--accent); border-right: calc(var(--cell) / 2) solid var(--accent); cursor: pointer; font: inherit; text-transform: inherit; border-top: 0; border-bottom: 0; }
+  nav a:hover, nav a:focus-visible, .btn:hover, .btn:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
+
+  section { min-height: 100vh; padding: calc(var(--cell) * 8) calc(var(--cell) * 4); display: flex; flex-direction: column; justify-content: center; }
+  .solid { background: var(--bg); }
+  h2 { font-size: 15px; font-weight: 400; color: var(--accent); margin: 0 0 calc(var(--cell) * 4); display: flex; justify-content: space-between; border-bottom: 1px solid var(--faint); padding-bottom: var(--cell); }
+  h2 span { color: var(--dim); }
+
+  /* hero: the name itself is drawn by the simulation; the HTML carries the same text for readers */
+  #home { align-items: center; justify-content: flex-end; padding-bottom: 22vh; text-align: center; }
+  #home h1 { margin: 0 0 calc(var(--cell) * 2); font-size: clamp(56px, 14vw, 190px); line-height: 0.85; font-weight: 800; letter-spacing: -0.03em; }
+  /* when the simulation itself draws the name, keep the heading for readers but hide it visually */
+  #home.sim-name h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  .heroes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--cell); margin-top: calc(var(--cell) * 3); color: var(--dim); align-items: center; }
+  .heroes span { background: var(--bg); padding: 0 var(--cell); }
+  .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+  .role { background: var(--bg); padding: 2px var(--cell); min-height: 1.2em; }
+  .hint { color: var(--dim); margin-top: calc(var(--cell) * 2); background: var(--bg); padding: 0 var(--cell); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: calc(var(--cell) * 2); }
+  .card { border: 1px solid var(--faint); background: var(--bg); display: flex; flex-direction: column; }
+  .card:hover, .card:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card canvas { width: 100%; height: 320px; display: block; border-bottom: 1px solid var(--faint); cursor: crosshair; touch-action: none; }
+  .card .meta { padding: var(--cell) calc(var(--cell) * 2) calc(var(--cell) * 2); }
+  .card .meta b { font-weight: 400; display: flex; justify-content: space-between; }
+  .card .meta b span { color: var(--dim); }
+  .card p { color: var(--dim); margin: 4px 0 0; }
+
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--cell) * 4); align-items: center; }
+  .about canvas { width: 100%; height: 60vh; }
+  .about p { text-transform: none; line-height: 1.5; max-width: 60ch; margin: 0 0 calc(var(--cell) * 3); }
+  .meter { display: grid; grid-template-columns: 12ch 1fr; margin-bottom: 6px; color: var(--dim); }
+  .meter i { display: block; height: 0.6em; align-self: center; background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 9px), repeating-linear-gradient(90deg, var(--faint) 0 5px, transparent 5px 9px); background-size: calc(var(--v) * 100%) 100%, 100% 100%; background-repeat: no-repeat; }
+  .links { display: grid; grid-template-columns: 10ch auto; gap: calc(var(--cell) * 2) calc(var(--cell) * 2); justify-content: start; text-transform: none; }
+  .links dt { color: var(--dim); text-transform: uppercase; } .links dd { margin: 0; }
+  .links a:hover { color: var(--accent2); }
+  footer { display: flex; justify-content: space-between; padding: var(--cell); color: var(--dim); border-top: 1px solid var(--faint); background: var(--bg); flex-wrap: wrap; gap: var(--cell); }
+  .themes { display: flex; gap: var(--cell); }
+  @media (max-width: 720px) { .about { grid-template-columns: 1fr; } nav a { padding: 2px var(--cell); } }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header>
+  <a class="brand" href="#home">JADEN</a>
+  <nav>
+    <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section id="home" class="sim-name">
+    <h1>Jaden</h1>
+    <div class="role" data-scramble>Software ▪ Simulation ▪ Interfaces</div>
+    <div class="hint">move the cursor to disturb the background ▪ scroll ↓</div>
+    <!-- Audition panel: swap the background program. Remove it once you have picked one. -->
+    <div class="heroes" role="group" aria-label="Background program"><span>background</span>
+      <button class="btn" data-hero="ink">ink</button><button class="btn" data-hero="wordmark">wordmark</button><button class="btn" data-hero="flow">flow</button><button class="btn" data-hero="wave">wave</button><button class="btn" data-hero="ridge">ridge</button><button class="btn" data-hero="aurora">aurora</button><button class="btn" data-hero="topo">topo</button><button class="btn" data-hero="blobs">blobs</button><button class="btn" data-hero="galaxy">galaxy</button>
+    </div>
+  </section>
+
+  <section id="work" class="solid">
+    <h2><span data-scramble style="color:inherit">Selected work</span><span>03 entries</span></h2>
+    <div class="cards">
+      <article class="card"><canvas data-app="spiral" data-params='{"stars":7000}' aria-label="Animated spiral galaxy"></canvas>
+        <div class="meta"><b>01 Spiral <span>2026</span></b><p>Density-wave galaxy. Drag to orbit.</p></div></article>
+      <article class="card"><canvas data-app="reaction" aria-label="Animated reaction-diffusion pattern"></canvas>
+        <div class="meta"><b>02 Reaction <span>2026</span></b><p>Gray-Scott chemistry. Drag to seed.</p></div></article>
+      <article class="card"><canvas data-app="galaxy" data-params='{"stars":4000}' aria-label="Two galaxies colliding"></canvas>
+        <div class="meta"><b>03 Encounter <span>2025</span></b><p>Two galaxies, one tidal pass.</p></div></article>
+    </div>
+  </section>
+
+  <section id="about" class="solid">
+    <h2><span data-scramble style="color:inherit">About</span><span>placeholder</span></h2>
+    <div class="about">
+      <div>
+        <p>Placeholder bio. I build tools, simulations and odd interfaces. On this page the text is real HTML and every moving panel is a live program rendered to a canvas.</p>
+        <div class="meter">Rust <i style="--v:.8"></i></div>
+        <div class="meter">TypeScript <i style="--v:.9"></i></div>
+        <div class="meter">GLSL <i style="--v:.6"></i></div>
+        <div class="meter">Physics <i style="--v:.7"></i></div>
+      </div>
+      <canvas data-app="globe" data-params='{"spin":0.6}' aria-label="Rotating procedural planet"></canvas>
+    </div>
+  </section>
+
+  <section id="contact" class="solid">
+    <h2><span data-scramble style="color:inherit">Contact</span><span>say hello</span></h2>
+    <dl class="links">
+      <dt>Email</dt><dd><a href="mailto:hello@example.com">hello@example.com</a></dd>
+      <dt>GitHub</dt><dd><a href="https://github.com/example">github.com/example</a></dd>
+      <dt>RSS</dt><dd><a href="/feed.xml">example.com/feed.xml</a></dd>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 ▪ built with phosphor ▪ placeholder content</span>
+  <span class="themes">theme
+    <button class="btn" data-theme="ion">ion</button><button class="btn" data-theme="volt">volt</button><button class="btn" data-theme="flare">flare</button><button class="btn" data-theme="mono">mono</button><button class="btn" data-theme="paper">paper</button>
+  </span>
+</footer>
+
+<script type="module">
+  import { themes, scramble } from 'phosphor';
+  import { mount } from '/src/web/mount.js';
+
+  const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+  const hosts = [];
+
+  // 1. Hero background. It takes pointer input from the window, so it reacts
+  //    even under the HTML above it. `ink` and `wordmark` draw the name
+  //    themselves; for the others the HTML <h1> is shown instead.
+  //    Pick one with the buttons or with ?hero=name in the address.
+  const NAME = 'JADEN';
+  const HEROES = {
+    ink: { word: NAME, streams: 7, wind: 30 }, wordmark: { word: NAME }, flow: {}, wave: {}, ridge: {},
+    aurora: {}, topo: {}, blobs: { count: 6, size: 0.8 }, galaxy: { stars: 6000 },
+  };
+  const bg = mount(document.getElementById('bg'), null, { theme: 'ion', pointer: window, fontSize: 15 });
+  hosts.push(bg);
+  async function setHero(name) {
+    if (!(name in HEROES)) name = 'ink';
+    const m = await import(`/apps/${name}.js`);
+    bg.load(m.default, false, HEROES[name]);
+    bg.setTheme(currentTheme);
+    document.getElementById('home').classList.toggle('sim-name', 'word' in HEROES[name]);
+    document.querySelectorAll('[data-hero]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hero === name)));
+  }
+  document.querySelectorAll('[data-hero]').forEach((b) => b.addEventListener('click', () => {
+    history.replaceState(null, '', '?hero=' + b.dataset.hero + location.hash);
+    setHero(b.dataset.hero);
+  }));
+
+  // 2. Any <canvas data-app="name"> becomes a live panel. Modules load lazily,
+  //    the first time a panel scrolls into view.
+  const lazy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      lazy.unobserve(e.target);
+      const el = e.target;
+      import(`/apps/${el.dataset.app}.js`).then((m) => {
+        hosts.push(mount(el, m.default, { theme: currentTheme, fontSize: 12, params: JSON.parse(el.dataset.params || '{}') }));
+      });
+    }
+  }, { rootMargin: '200px' });
+  document.querySelectorAll('canvas[data-app]').forEach((c) => lazy.observe(c));
+
+  // 3. One theme for the page and every canvas.
+  let currentTheme = 'ion';
+  function setTheme(name) {
+    currentTheme = name;
+    const t = themes[name], r = document.documentElement.style;
+    for (const k of ['bg', 'fg', 'dim', 'faint', 'accent', 'accent2', 'warn']) r.setProperty('--' + k, hex(t[k]));
+    hosts.forEach((h) => h.setTheme(name));
+  }
+  document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+  setTheme(currentTheme);
+  setHero(new URLSearchParams(location.search).get('hero') || 'ink');
+
+  // 4. Decrypt-style reveal for headings as they enter the viewport. The same
+  //    scramble() the glyph apps use, writing into ordinary DOM text.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reveal = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      reveal.unobserve(e.target);
+      const el = e.target, text = el.textContent, t0 = performance.now();
+      if (still) continue;
+      el.setAttribute('aria-label', text);
+      (function step(now) {
+        const p = Math.min(1, (now - t0) / 900);
+        el.textContent = scramble(text, p, now / 1000);
+        if (p < 1) requestAnimationFrame(step); else el.textContent = text;
+      })(t0);
+    }
+  });
+  document.querySelectorAll('[data-scramble]').forEach((el) => reveal.observe(el));
+</script>
+</body>
+</html>
