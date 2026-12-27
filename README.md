@@ -21,39 +21,39 @@ No dependencies, no build step. Node 18+.
 ## Included apps
 
 Fluid family
-- `fluid` — stable-fluids solver with two dyes; drag to stir
-- `ink` — wind tunnel flowing around block lettering (hero banner candidate)
-- `smoke` — buoyant flame and soot
-- `reaction` — Gray-Scott reaction-diffusion
+- `fluid`: stable-fluids solver with two dyes; drag to stir
+- `ink`: wind tunnel flowing around block lettering (hero banner candidate)
+- `smoke`: buoyant flame and soot
+- `reaction`: Gray-Scott reaction-diffusion
 
 Gravity and particles
-- `galaxy` — two disc galaxies in a tidal encounter; drag to orbit
-- `spiral` — grand-design spiral galaxy
-- `nbody` — direct-sum mutual gravity
-- `boids` — flocking; the pointer is a predator
-- `attractor` — strange-attractor density plots
+- `galaxy`: two disc galaxies in a tidal encounter; drag to orbit
+- `spiral`: grand-design spiral galaxy
+- `nbody`: direct-sum mutual gravity
+- `boids`: flocking; the pointer is a predator
+- `attractor`: strange-attractor density plots
 
 Ray-traced and shaded
-- `blackhole` — accretion disc with gravitational lensing
-- `globe` — procedural planet with day/night
-- `solid` — raymarched distance-field solids
-- `warp` — stateless shader-style animation
+- `blackhole`: accretion disc with gravitational lensing
+- `globe`: procedural planet with day/night
+- `solid`: raymarched distance-field solids
+- `warp`: stateless shader-style animation
 
 Backgrounds and heroes (written with a personal site in mind)
-- `wordmark` — a word made of spring-bound particles that dissolves and re-forms
-- `flow` — particle ribbons on a curl-noise field
-- `wave` — a point lattice rolling in perspective
-- `ridge` — terrain flyover in hidden-line profiles, with a striped sun
-- `aurora` — curtains of light over a mountain silhouette
-- `topo` — a shifting contour map with a survey reticle
-- `blobs` — metaballs as flat colour bands
+- `wordmark`: a word made of spring-bound particles that dissolves and re-forms
+- `flow`: particle ribbons on a curl-noise field
+- `wave`: a point lattice rolling in perspective
+- `ridge`: terrain flyover in hidden-line profiles, with a striped sun
+- `aurora`: curtains of light over a mountain silhouette
+- `topo`: a shifting contour map with a survey reticle
+- `blobs`: metaballs as flat colour bands
 
 Interface and art
-- `site` — a four-page personal site as one micro app, with live panels
-- `type` — text effects: decrypt, typewriter, glitch, ticker, counters
-- `console` — interactive widget panel
-- `poster` — seeded single-frame art
-- `life` — Conway's Life; drag to paint
+- `site`: a four-page personal site as one micro app, with live panels
+- `type`: text effects: decrypt, typewriter, glitch, ticker, counters
+- `console`: interactive widget panel
+- `poster`: seeded single-frame art
+- `life`: Conway's Life; drag to paint
 
 `site/index.html` (served at http://localhost:4173/site/) is a real HTML page
 in the same style with sims mounted on canvases; its hero has buttons to try
